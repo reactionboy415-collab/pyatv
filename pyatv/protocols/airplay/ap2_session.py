@@ -46,12 +46,14 @@ class AP2Session:
         control_port: int,
         credentials: HapCredentials,
         info: InfoSettings,
+        password: Optional[str] = None,
     ) -> None:
         """Initialize a new AP2Session instance."""
         self._address = address
         self._control_port = control_port
         self._credentials = credentials
         self._info = info
+        self._password = password
         self.connection: Optional[HttpConnection] = None
         self.verifier: Optional[PairVerifyProcedure] = None
         self.rtsp: Optional[RtspSession] = None
@@ -71,6 +73,7 @@ class AP2Session:
         self.verifier = await verify_connection(self._credentials, self.connection)
 
         self.rtsp = RtspSession(self.connection)
+        self.rtsp.password = self._password
 
     async def setup_remote_control(self) -> None:
         """Set up remote control session over the data channel."""
