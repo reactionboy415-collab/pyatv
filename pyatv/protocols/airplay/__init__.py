@@ -154,6 +154,7 @@ class AirPlayStream(Stream):  # pylint: disable=too-few-public-methods
 
         context = StreamContext()
         context.credentials = parse_credentials(service.credentials)
+        context.password = service.password
 
         if (
             get_protocol_version(
@@ -233,7 +234,11 @@ async def service_info(
 
 def _create_mrp_tunnel_data(core: Core, credentials: HapCredentials):
     session = AP2Session(
-        str(core.config.address), core.service.port, credentials, core.settings.info
+        str(core.config.address),
+        core.service.port,
+        credentials,
+        core.settings.info,
+        password=core.service.password,
     )
 
     # A protocol requires its corresponding service to function, so add a
@@ -274,6 +279,10 @@ def _create_mrp_tunnel_data(core: Core, credentials: HapCredentials):
             if ex.status_code == 470:
                 raise exceptions.InvalidCredentialsError(
                     "invalid or missing credentials"
+                ) from ex
+            if ex.status_code == 401:
+                raise exceptions.AuthenticationError(
+                    "invalid or missing AirPlay password"
                 ) from ex
             raise
         except Exception as ex:
